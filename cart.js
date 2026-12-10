@@ -664,7 +664,19 @@ async function fetchUserOrders(uid) {
             orders.push({ id: doc.id, ...doc.data() });
         });
         orders.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
-        
+
+        // 以試算表為訂單狀態來源：向 Apps Script 查詢最新狀態與物流編號覆蓋顯示
+        await Promise.all(orders.map(async (order) => {
+            try {
+                const res = await fetch(`${SCRIPT_URL}?action=orderStatus&orderId=${encodeURIComponent(order.id)}&uid=${encodeURIComponent(uid)}`);
+                const info = await res.json();
+                if (info && info.found) {
+                    if (info.status) order.status = info.status;
+                    if (info.trackingNumber) order.trackingNumber = info.trackingNumber;
+                }
+            } catch (e) { /* 查詢失敗時保留 Firestore 狀態 */ }
+        }));
+
         orders.forEach((data) => {
             const date = data.createdAt ? new Date(data.createdAt.seconds * 1000).toLocaleDateString() : "處理中";
             const orderTotal = data.totalAmount ? `NT$ ${data.totalAmount}` : (data.total || "處理中");
