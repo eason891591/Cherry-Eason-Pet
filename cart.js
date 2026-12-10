@@ -709,9 +709,7 @@ window.handleAuth = async function() {
     }
 
     if (auth.currentUser) {
-        if (confirm(`目前登入帳號：${auth.currentUser.displayName || auth.currentUser.email}\n要前往「會員中心」嗎？\n(按「取消」則執行登出)`)) {
-            showMemberCenter();
-        } else {
+        if (confirm("確定要登出嗎？")) {
             try {
                 if (window.firebaseTools?.signOut) {
                     await window.firebaseTools.signOut(auth);
@@ -754,8 +752,7 @@ function updateAuthButtonUI(user) {
     if (!authBtn) return;
 
     if (user) {
-        const name = user.displayName ? user.displayName.split(" ")[0] : "會員";
-        authBtn.innerText = `👤 ${name}`;
+        authBtn.innerText = "登出";
     } else {
         authBtn.innerText = "🔑 會員登入";
     }
