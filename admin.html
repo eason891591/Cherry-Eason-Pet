@@ -52,6 +52,7 @@
     <input type="text" id="p-variants" placeholder="例如：牛奶DHA,起司+鈣,草莓,蘋果,綜合">
   </div>
 
+  <div class="form-group"><label>庫存數量（選填，空白＝不限）：</label><input type="number" id="p-stock" min="0" placeholder="例如：10"></div>
   <!-- 5. 商品描述 -->
   <div class="form-group">
     <label>商品描述 (選填)：</label>
@@ -157,6 +158,7 @@
       price: price,
       variants: variants,
       description: desc,
+      stock: document.getElementById('p-stock').value.trim(),
       imageBase64: compressedBase64,
       imageName: fileName,
       imageType: fileType

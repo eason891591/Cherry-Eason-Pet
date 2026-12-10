@@ -149,6 +149,8 @@ function renderProducts(products) {
     grid.innerHTML = products.map(p => {
         const variants = p.variants ? p.variants.split(',').map(v => v.trim()) : [];
         const safeName = escapeQuotes(p.name);
+        const stock = (p.stock === '' || p.stock === undefined || p.stock === null) ? null : Number(p.stock);
+        const soldOut = stock !== null && stock <= 0;
         const variantHtml = variants.length > 0 ? `
             <select id="variant-${p.name.replace(/\s+/g, '-')}" class="variant-select">
                 ${variants.map(v => `<option value="${v}">${v}</option>`).join('')}
@@ -164,7 +166,8 @@ function renderProducts(products) {
                 <div class="product-bottom">
                     ${variantHtml}
                     <p class="product-price">NT$${p.price}</p>
-                    <button type="button" onclick="addToCartWithVariant('${safeName}', ${p.price})">🛒 加入購物車</button>
+                    ${soldOut ? '<p style="color:#c00;font-weight:bold;">已售完</p>' : (stock !== null && stock <= 5 ? `<p style="color:#d48806;">僅剩 ${stock} 件</p>` : '')}
+                    <button type="button" ${soldOut ? 'disabled style="background:#ccc;cursor:not-allowed;"' : '' } onclick="addToCartWithVariant('${safeName}', ${p.price})">${soldOut ? '已售完' : '🛒 加入購物車'}</button>
                 </div>
             </div>
         `;
@@ -198,6 +201,8 @@ function openProductModal(productName) {
 
     const description = product.desc || product.description || product.detail || '精選優質天然食材製作，給寶貝最安心無負擔的健康美味！';
     const safeName = escapeQuotes(product.name);
+    const stock = (product.stock === '' || product.stock === undefined || product.stock === null) ? null : Number(product.stock);
+    const soldOut = stock !== null && stock <= 0;
 
     modal.innerHTML = `
         <div class="p-modal-content">
@@ -211,7 +216,7 @@ function openProductModal(productName) {
                     <p class="p-modal-price">NT$${product.price}</p>
                     <p style="color: #666; font-size: 0.95rem; line-height: 1.6; margin: 5px 0 15px 0;">${description}</p>
                     ${variantHtml}
-                    <button class="p-modal-cart-btn" onclick="addToCartFromModal('${safeName}', ${product.price})">🛒 加入購物車</button>
+                    <button class="p-modal-cart-btn" ${soldOut ? 'disabled style="background:#ccc;cursor:not-allowed;"' : '' } onclick="addToCartFromModal('${safeName}', ${product.price})">${soldOut ? '已售完' : '🛒 加入購物車'}</button>
                 </div>
             </div>
         </div>
