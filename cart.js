@@ -274,6 +274,11 @@ function addToCartWithVariant(name, price) {
     showToast(`✅ ${cartId} 已加入購物車！`);
 }
 
+function calcShipping(subtotal, delivery) {
+    if (subtotal >= 999) return 0;
+    return delivery === '超商取貨' ? 60 : 120;
+}
+
 function updateCart() {
     const sidebar = document.getElementById("cart-sidebar");
     const countEl = document.getElementById("cart-count");
@@ -303,7 +308,8 @@ function updateCart() {
         </div>
         <div id="cart-items" style="max-height: 60vh; overflow-y: auto;">${itemsHtml || '<p style="text-align:center; color:gray; padding:30px 0;">車內空空的🐾</p>'}</div>
         <div class="cart-footer" style="margin-top:20px; border-top:2px solid #FFD27F; padding-top:15px;">
-            <h4 style="text-align:right; margin-bottom:15px; color:#5C3A00;">總金額 <span style="color:#FF4500; font-size:1.3rem;">NT$${sum}</span></h4>
+            <p style="text-align:right;color:#888;font-size:0.85rem;">運費：超商 NT$60／宅配 NT$120，滿 NT$999 免運${sum >= 999 ? '（已達免運）' : `（再買 NT$${999-sum} 免運）`}</p>
+            <h4 style="text-align:right; margin-bottom:15px; color:#5C3A00;">商品總金額 <span style="color:#FF4500; font-size:1.3rem;">NT$${sum}</span></h4>
             <button type="button" onclick="clearCart()" style="width:100%; padding:10px; background:none; color:#888; border:1px solid #ddd; border-radius:8px; margin-bottom:10px; cursor:pointer;">清空購物車</button>
             <button type="button" onclick="checkout()" style="width:100%; padding:14px; background:#5C3A00; color:white; border:none; border-radius:10px; font-weight:bold; cursor:pointer; font-size:1rem;">確認結帳</button>
         </div>
@@ -439,13 +445,17 @@ async function submitOrder() {
     const delivery = document.getElementById("delivery-method")?.value || "";
     const payment = document.getElementById("payment-method")?.value || "";
     const note = document.getElementById("order-note")?.value.trim() || "";
-    const total_sum = cart.reduce((sum, i) => sum + (i.price * i.qty), 0);
+    const subtotal = cart.reduce((sum, i) => sum + (i.price * i.qty), 0);
+    const shippingFee = calcShipping(subtotal, delivery);
+    const total_sum = subtotal + shippingFee;
     
     const order_details_text = cart.map(item => {
         return item.variant ? `${item.name}(${item.variant}) x ${item.qty}` : `${item.name} x ${item.qty}`;
     }).join(", ");
 
     if (!name || !phone) return alert("❌ 請填寫姓名與電話");
+    if (!delivery) return alert("❌ 請選擇取貨方式");
+    if (!confirm(`商品 NT$${subtotal}＋運費 NT$${shippingFee}${shippingFee===0?'（滿999免運）':''}＝總計 NT$${total_sum}\n確定送出訂單？`)) return;
     if (!/^09\d{8}$/.test(phone)) return alert("❌ 手機格式錯誤 (需為 09 開頭 10 碼數字)");
 
     let finalAddress = "";
@@ -475,7 +485,8 @@ async function submitOrder() {
                 userEmail: email || "",
                 details: order_details_text || "", 
                 items: cart || [], 
-                totalAmount: total_sum || 0, 
+                totalAmount: total_sum || 0,
+                shippingFee: shippingFee, 
                 total: `NT$${total_sum}`,
                 address: finalAddress || "",
                 deliveryMethod: delivery || "",
@@ -498,7 +509,7 @@ async function submitOrder() {
         params.append("payment_method", payment);
         params.append("note", note);
         params.append("uid", memberUid);
-        params.append("order_details", order_details_text);
+        params.append("order_details", order_details_text + `｜運費 NT$${shippingFee}`);
         params.append("total_price", `NT$${total_sum}`);
         params.append("status", "訂單處理中");
 
