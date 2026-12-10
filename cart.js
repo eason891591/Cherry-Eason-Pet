@@ -455,6 +455,10 @@ async function submitOrder() {
 
     if (!name || !phone) return alert("❌ 請填寫姓名與電話");
     if (!delivery) return alert("❌ 請選擇取貨方式");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return alert("❌ 請填寫正確的 Email（訂單確認信會寄到這裡）");
+    if (delivery === '超商取貨' && !(document.getElementById("store-info")?.value.trim())) return alert("❌ 請填寫超商門市名稱");
+    if (delivery !== '超商取貨' && !(document.getElementById("address")?.value.trim())) return alert("❌ 請填寫宅配地址");
+    if (!payment) return alert("❌ 請選擇付款方式");
     if (!confirm(`商品 NT$${subtotal}＋運費 NT$${shippingFee}${shippingFee===0?'（滿999免運）':''}＝總計 NT$${total_sum}\n確定送出訂單？`)) return;
     if (!/^09\d{8}$/.test(phone)) return alert("❌ 手機格式錯誤 (需為 09 開頭 10 碼數字)");
 
