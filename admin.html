@@ -22,6 +22,7 @@
 
 <div class="card">
   <h2>🐾 新增商品至表單</h2>
+  <div class="form-group"><label>管理員密碼：</label><input type="password" id="p-admin-token" placeholder="輸入管理員密碼" autocomplete="current-password" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:8px;box-sizing:border-box;font-size:1rem;"></div>
   
   <!-- 1. 商品分類 (新增) -->
   <div class="form-group">
@@ -150,6 +151,7 @@
     // 打包包含分類 (category) 與口味 (variants) 的 6 大欄位
     const payload = {
       action: 'addProduct',
+      adminToken: document.getElementById('p-admin-token').value.trim(),
       category: category,
       name: name,
       price: price,
