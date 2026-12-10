@@ -514,12 +514,15 @@ async function submitOrder() {
             localStorage.setItem(`profile_${orderUser.uid}`, JSON.stringify(profile));
         }
 
-        alert("🎉 訂單成功送出！");
+        const shortOrderId = currentOrderId.substring(0, 8).toUpperCase();
         cart = [];
         saveAndUpdate();
         closeModal();
         document.getElementById('checkout-form')?.reset();
-        window.location.reload(); 
+        if (confirm(`🎉 訂單成功送出！\n訂單編號：#${shortOrderId}\n\n按「確定」查看我的訂單，按「取消」繼續購物。`)) {
+            showMemberCenter();
+            switchMemberTab('orders');
+        }
 
     } catch (err) {
         console.error("訂單傳送失敗:", err);
@@ -680,6 +683,9 @@ async function fetchUserOrders(uid) {
                     <div style="font-size: 0.85rem; color: #666; margin-top: 10px; padding-top: 10px; border-top: 1px dashed #eee;">
                         📦 內容：${orderDetails}
                     </div>
+                    ${data.deliveryMethod ? `<div style="font-size: 0.85rem; color: #666; margin-top: 6px;">🚚 配送方式：${data.deliveryMethod}</div>` : ''}
+                    ${data.paymentMethod ? `<div style="font-size: 0.85rem; color: #666; margin-top: 6px;">💳 付款方式：${data.paymentMethod}</div>` : ''}
+                    ${data.trackingNumber ? `<div style="font-size: 0.85rem; color: #666; margin-top: 6px;">🔎 物流編號：${data.trackingNumber}</div>` : ''}
                 </div>
             `;
             container.innerHTML += orderHtml;
