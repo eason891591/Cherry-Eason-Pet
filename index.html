@@ -232,7 +232,7 @@
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
     import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-    import { getFirestore, collection, addDoc, serverTimestamp, query, where, getDocs, orderBy } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+    import { getFirestore, collection, addDoc, serverTimestamp, query, where, getDocs, orderBy, doc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
   
     const firebaseConfig = {
       apiKey: "AIzaSyDf663zw1zdWVCuPkN9hqtIQTE6dI4zaog",
@@ -251,7 +251,7 @@
     
     window.firebaseAuth = auth;
     window.db = db;
-    window.firestoreTools = { collection, addDoc, serverTimestamp, query, where, getDocs, orderBy };
+    window.firestoreTools = { collection, addDoc, serverTimestamp, query, where, getDocs, orderBy, doc, deleteDoc };
     window.firebaseTools = { GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged };
   
     window.handleAuth = async () => {

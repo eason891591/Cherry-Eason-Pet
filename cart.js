@@ -718,6 +718,7 @@ async function fetchUserOrders(uid) {
                     ${data.deliveryMethod ? `<div style="font-size: 0.85rem; color: #666; margin-top: 6px;">🚚 配送方式：${data.deliveryMethod}</div>` : ''}
                     ${data.paymentMethod ? `<div style="font-size: 0.85rem; color: #666; margin-top: 6px;">💳 付款方式：${data.paymentMethod}</div>` : ''}
                     ${data.trackingNumber ? `<div style="font-size: 0.85rem; color: #666; margin-top: 6px;">🔎 物流編號：${data.trackingNumber}</div>` : ''}
+                    <button type="button" onclick="deleteOrder('${data.id}')" style="margin-top:10px;background:none;border:1px solid #ddd;color:#999;border-radius:8px;padding:6px 14px;cursor:pointer;font-size:0.85rem;">🗑️ 刪除這筆訂單</button>
                 </div>
             `;
             container.innerHTML += orderHtml;
@@ -807,4 +808,16 @@ function initFirebaseAuthListener() {
             }
         }
     }, 200);
+}
+
+
+async function deleteOrder(orderId) {
+    if (!confirm('確定刪除這筆訂單紀錄？刪除後無法復原。')) return;
+    try {
+        await window.firestoreTools.deleteDoc(window.firestoreTools.doc(window.db, 'orders', orderId));
+        showToast('✅ 訂單已刪除');
+        fetchUserOrders();
+    } catch (e) {
+        alert('❌ 刪除失敗：' + e.message);
+    }
 }
