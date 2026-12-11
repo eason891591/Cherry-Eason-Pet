@@ -46,6 +46,11 @@ function escapeQuotes(str) {
     return str.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
 }
 
+// 試算表／客人輸入的文字塞進 innerHTML 前先跳脫，避免特殊字元破壞版面
+function escapeHtml(str) {
+    return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
 /* ==========================================
    🚀 頁面初始化與事件監聽
    ========================================== */
@@ -153,15 +158,15 @@ function renderProducts(products) {
         const soldOut = stock !== null && stock <= 0;
         const variantHtml = variants.length > 0 ? `
             <select id="variant-${p.name.replace(/\s+/g, '-')}" class="variant-select">
-                ${variants.map(v => `<option value="${v}">${v}</option>`).join('')}
+                ${variants.map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('')}
             </select>
         ` : '<div style="height: 46px; margin-bottom: 10px;"></div>'; 
 
         return `
             <div class="product">
                 <div class="product-top" onclick="openProductModal('${safeName}')" style="cursor: pointer;">
-                    <img src="${p.img || ''}" alt="${p.name}">
-                    <h3>${p.name}</h3>
+                    <img src="${escapeHtml(p.img || 'favicon.png')}" alt="${escapeHtml(p.name)}" onerror="this.onerror=null;this.src='favicon.png'">
+                    <h3>${escapeHtml(p.name)}</h3>
                 </div>
                 <div class="product-bottom">
                     ${variantHtml}
@@ -194,7 +199,7 @@ function openProductModal(productName) {
         <div style="margin-bottom: 15px;">
             <label style="font-weight:bold; display:block; margin-bottom:5px; color:#5C3A00;">選擇規格：</label>
             <select id="modal-variant-select" class="variant-select" style="width: 100%;">
-                ${variants.map(v => `<option value="${v}">${v}</option>`).join('')}
+                ${variants.map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('')}
             </select>
         </div>
     ` : '';
@@ -209,12 +214,12 @@ function openProductModal(productName) {
             <span class="p-modal-close" onclick="closeProductModal()">&times;</span>
             <div class="p-modal-body">
                 <div class="p-modal-img-box">
-                    <img src="${product.img || ''}" alt="${product.name}">
+                    <img src="${escapeHtml(product.img || 'favicon.png')}" alt="${escapeHtml(product.name)}" onerror="this.onerror=null;this.src='favicon.png'">
                 </div>
                 <div class="p-modal-info-box">
-                    <h2>${product.name}</h2>
+                    <h2>${escapeHtml(product.name)}</h2>
                     <p class="p-modal-price">NT$${product.price}</p>
-                    <p style="color: #666; font-size: 0.95rem; line-height: 1.6; margin: 5px 0 15px 0;">${description}</p>
+                    <p style="color: #666; font-size: 0.95rem; line-height: 1.6; margin: 5px 0 15px 0;">${escapeHtml(description)}</p>
                     ${variantHtml}
                     <button class="p-modal-cart-btn" ${soldOut ? 'disabled style="background:#ccc;cursor:not-allowed;"' : '' } onclick="addToCartFromModal('${safeName}', ${product.price})">${soldOut ? '已售完' : '🛒 加入購物車'}</button>
                 </div>
@@ -290,8 +295,8 @@ function updateCart() {
     let itemsHtml = cart.map((item, index) => `
         <div class="cart-item" style="display:flex; justify-content:space-between; margin-bottom:15px; align-items:center; border-bottom:1px solid #eee; padding-bottom:10px;">
             <div style="flex:1;">
-                <b style="color:#5C3A00;">${item.name}</b><br>
-                ${item.variant ? `<small style="color:#888;">規格: ${item.variant}</small><br>` : ''}
+                <b style="color:#5C3A00;">${escapeHtml(item.name)}</b><br>
+                ${item.variant ? `<small style="color:#888;">規格: ${escapeHtml(item.variant)}</small><br>` : ''}
                 <small style="color:#FF4500; font-weight:bold;">NT$${item.price}</small>
             </div>
             <div class="qty-control" style="display:flex; align-items:center;">
@@ -707,17 +712,17 @@ async function fetchUserOrders(uid) {
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
                         <span style="font-size: 0.8rem; color: #999;">📅 日期：${date}</span>
                         <span style="background: #FFF4E0; color: #D48806; padding: 4px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: bold; border: 1px solid #FFE5B4;">
-                            ${data.status || '訂單處理中'}
+                            ${escapeHtml(data.status || '訂單處理中')}
                         </span>
                     </div>
                     <div style="font-weight: bold; color: #5C3A00; font-size: 1rem; margin-bottom: 5px;">訂單編號：#${data.id.substring(0, 8).toUpperCase()}</div>
                     <div style="font-size: 0.95rem; color: #333; font-weight: bold;">總金額：<span style="color: #FF4500;">${orderTotal}</span></div>
                     <div style="font-size: 0.85rem; color: #666; margin-top: 10px; padding-top: 10px; border-top: 1px dashed #eee;">
-                        📦 內容：${orderDetails}
+                        📦 內容：${escapeHtml(orderDetails)}
                     </div>
-                    ${data.deliveryMethod ? `<div style="font-size: 0.85rem; color: #666; margin-top: 6px;">🚚 配送方式：${data.deliveryMethod}</div>` : ''}
-                    ${data.paymentMethod ? `<div style="font-size: 0.85rem; color: #666; margin-top: 6px;">💳 付款方式：${data.paymentMethod}</div>` : ''}
-                    ${data.trackingNumber ? `<div style="font-size: 0.85rem; color: #666; margin-top: 6px;">🔎 物流編號：${data.trackingNumber}</div>` : ''}
+                    ${data.deliveryMethod ? `<div style="font-size: 0.85rem; color: #666; margin-top: 6px;">🚚 配送方式：${escapeHtml(data.deliveryMethod)}</div>` : ''}
+                    ${data.paymentMethod ? `<div style="font-size: 0.85rem; color: #666; margin-top: 6px;">💳 付款方式：${escapeHtml(data.paymentMethod)}</div>` : ''}
+                    ${data.trackingNumber ? `<div style="font-size: 0.85rem; color: #666; margin-top: 6px;">🔎 物流編號：${escapeHtml(data.trackingNumber)}</div>` : ''}
                     <button type="button" onclick="deleteOrder('${data.id}')" style="margin-top:10px;background:none;border:1px solid #ddd;color:#999;border-radius:8px;padding:6px 14px;cursor:pointer;font-size:0.85rem;">🗑️ 刪除這筆訂單</button>
                 </div>
             `;
