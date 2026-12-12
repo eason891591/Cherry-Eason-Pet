@@ -204,7 +204,7 @@ function openProductModal(productName) {
         </div>
     ` : '';
 
-    const description = product.desc || product.description || product.detail || '精選優質天然食材製作，給寶貝最安心無負擔的健康美味！';
+    const description = product.desc || product.description || product.detail || '';
     const safeName = escapeQuotes(product.name);
     const stock = (product.stock === '' || product.stock === undefined || product.stock === null) ? null : Number(product.stock);
     const soldOut = stock !== null && stock <= 0;
@@ -219,7 +219,7 @@ function openProductModal(productName) {
                 <div class="p-modal-info-box">
                     <h2>${escapeHtml(product.name)}</h2>
                     <p class="p-modal-price">NT$${product.price}</p>
-                    <p style="color: #666; font-size: 0.95rem; line-height: 1.6; margin: 5px 0 15px 0;">${escapeHtml(description)}</p>
+                    ${description ? `<p style="color: #666; font-size: 0.95rem; line-height: 1.6; margin: 5px 0 15px 0;">${escapeHtml(description)}</p>` : ''}
                     ${variantHtml}
                     <button class="p-modal-cart-btn" ${soldOut ? 'disabled style="background:#ccc;cursor:not-allowed;"' : '' } onclick="addToCartFromModal('${safeName}', ${product.price})">${soldOut ? '已售完' : '🛒 加入購物車'}</button>
                 </div>
