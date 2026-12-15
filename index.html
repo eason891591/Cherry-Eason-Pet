@@ -302,8 +302,26 @@
     bar.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:99999;background:#3b2a20;color:#fff;padding:12px 16px;font-size:14px;line-height:1.6;box-shadow:0 2px 8px rgba(0,0,0,.25)';
     bar.innerHTML = '📢 在 LINE 裡無法登入會員，請點右下角「⋮」選擇「以預設瀏覽器開啟」，或複製連結到瀏覽器開啟。' +
         '<div style="margin-top:8px;display:flex;gap:8px">' +
-        '<button id="line-guide-copy" style="flex:1;padding:8px;border:0;border-radius:8px;background:#ff2d55;color:#fff;font-size:14px">複製網站連結</button>' +
-        '<button id="line-guide-close" style="padding:8px 16px;border:1px solid #fff;border-radius:8px;background:transparent;color:#fff;font-size:14px">知道了</button></div>';
+        '<button id="line-guide-copy" onclick="window.__lineCopy(this)" style="flex:1;padding:8px;border:0;border-radius:8px;background:#ff2d55;color:#fff;font-size:14px">複製網站連結</button>' +
+        '<button id="line-guide-close" onclick="window.__lineClose(this)" style="padding:8px 16px;border:1px solid #fff;border-radius:8px;background:transparent;color:#fff;font-size:14px">知道了</button></div>';
+    window.__lineCopy = function (btn) {
+        var done = function () { btn.textContent = '✅ 已複製，請貼到瀏覽器開啟'; };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(window.location.href).then(done, done);
+        } else {
+            var ta = document.createElement('textarea');
+            ta.value = window.location.href;
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy'); } catch (e) {}
+            ta.remove();
+            done();
+        }
+    };
+    window.__lineClose = function (btn) {
+        try { sessionStorage.setItem('lineGuideDismissed', '1'); } catch (e) {}
+        bar.remove();
+    };
     document.body.appendChild(bar);
     document.getElementById('line-guide-copy').onclick = function () {
         if (navigator.clipboard) navigator.clipboard.writeText(window.location.href);
