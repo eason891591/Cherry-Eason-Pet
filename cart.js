@@ -19,29 +19,6 @@ window.addEventListener('hashchange', () => {
 });
 
 
-// LINE 內建瀏覽器無法登入 Google 帳號，偵測到時引導客人改用外部瀏覽器
-(function () {
-    if (!/\bLine\//i.test(navigator.userAgent)) return;
-    if (sessionStorage.getItem('lineGuideDismissed')) return;
-    const show = () => {
-        const bar = document.createElement('div');
-        bar.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:99999;background:#3b2a20;color:#fff;padding:12px 16px;font-size:14px;line-height:1.6;box-shadow:0 2px 8px rgba(0,0,0,.25)';
-        bar.innerHTML = '📢 在 LINE 裡無法登入會員，請點右上角「⋯」選擇「以預設瀏覽器開啟」，或複製連結到瀏覽器開啟。' +
-            '<div style="margin-top:8px;display:flex;gap:8px">' +
-            '<button id="line-guide-copy" style="flex:1;padding:8px;border:0;border-radius:8px;background:#ff2d55;color:#fff;font-size:14px">複製網站連結</button>' +
-            '<button id="line-guide-close" style="padding:8px 16px;border:1px solid #fff;border-radius:8px;background:transparent;color:#fff;font-size:14px">知道了</button></div>';
-        document.body.appendChild(bar);
-        document.getElementById('line-guide-copy').onclick = async () => {
-            try { await navigator.clipboard.writeText(window.location.href); showToast('✅ 連結已複製，請貼到瀏覽器開啟'); }
-            catch (e) { showToast('複製失敗，請點右上角「⋯」以預設瀏覽器開啟'); }
-        };
-        document.getElementById('line-guide-close').onclick = () => {
-            sessionStorage.setItem('lineGuideDismissed', '1');
-            bar.remove();
-        };
-    };
-    if (document.body) show(); else document.addEventListener('DOMContentLoaded', show);
-})();
 
 function handleAuthState(user) {
     updateAuthButtonUI(user);
