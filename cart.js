@@ -5,6 +5,32 @@ let allProducts = [];
 let cart = loadCartFromStorage();
 let isSubmitting = false;
 
+// 從 LINE 圖文選單等外部連結以 #orders 進入時，登入狀態確認後自動開歷史訂單
+let pendingOrdersDeepLink = window.location.hash === '#orders';
+window.addEventListener('hashchange', () => {
+    if (window.location.hash === '#orders') {
+        pendingOrdersDeepLink = true;
+        if (window.firebaseAuth?.currentUser) {
+            pendingOrdersDeepLink = false;
+            showMemberCenter();
+            switchMemberTab('orders');
+        }
+    }
+});
+
+function handleAuthState(user) {
+    updateAuthButtonUI(user);
+    if (pendingOrdersDeepLink) {
+        if (user) {
+            pendingOrdersDeepLink = false;
+            showMemberCenter();
+            switchMemberTab('orders');
+        } else {
+            showToast("📢 請先登入會員，登入後會自動顯示您的訂單喔！");
+        }
+    }
+}
+
 /* ==========================================
    🔒 背景滾動鎖定/解鎖輔助函式 (相容 Mobile/iOS)
    ========================================== */
@@ -803,13 +829,9 @@ function initFirebaseAuthListener() {
             
             const onAuth = window.firebaseTools?.onAuthStateChanged || window.firebaseAuth?.onAuthStateChanged;
             if (onAuth) {
-                onAuth.call(window.firebaseTools ? window.firebaseTools : window.firebaseAuth, window.firebaseAuth, (user) => {
-                    updateAuthButtonUI(user);
-                });
+                onAuth.call(window.firebaseTools ? window.firebaseTools : window.firebaseAuth, window.firebaseAuth, handleAuthState);
             } else if (typeof window.firebaseAuth.onAuthStateChanged === 'function') {
-                window.firebaseAuth.onAuthStateChanged((user) => {
-                    updateAuthButtonUI(user);
-                });
+                window.firebaseAuth.onAuthStateChanged(handleAuthState);
             }
         }
     }, 200);
